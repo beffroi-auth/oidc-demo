@@ -48,6 +48,21 @@ final readonly class BuiltClient
         return is_string($uri) && $uri !== '' ? $uri : null;
     }
 
+    public function withRegistrationAccessToken(string $registrationAccessToken): self
+    {
+        return new self(
+            $this->handle,
+            $this->clientId,
+            $this->clientSecret,
+            $registrationAccessToken,
+            $this->form,
+            $this->registration,
+            $this->answer,
+            $this->material,
+            $this->builtAt,
+        );
+    }
+
     public function name(): string
     {
         $name = $this->answer['client_name'] ?? $this->registration['client_name'] ?? null;

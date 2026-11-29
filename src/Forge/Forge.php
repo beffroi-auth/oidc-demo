@@ -111,7 +111,9 @@ final readonly class Forge
 
     /**
      * RFC 7592 §2.1: what the provider says of this client now, read at the URI it handed out with the
-     * credential it handed out, which is the one way a dynamic client reads its own registration.
+     * credential it handed out, which is the one way a dynamic client reads its own registration. A new
+     * registration access token in the answer is kept in place of the previous one, which the client
+     * "MUST immediately discard".
      *
      * @return array<string, mixed>
      *
@@ -128,6 +130,11 @@ final readonly class Forge
         $values = json_decode($response->getContent(false), true);
         if (! is_array($values)) {
             throw new ForgeException(sprintf('Reading the registration answered %d, which is no JSON object.', $response->getStatusCode()));
+        }
+        // a token the read answers replaces the one it was read with, which the provider may no longer take
+        $renewed = $values['registration_access_token'] ?? null;
+        if (is_string($renewed) && $renewed !== '') {
+            $this->clients->keep($client->withRegistrationAccessToken($renewed));
         }
 
         /** @var array<string, mixed> $values */
